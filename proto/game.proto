@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package game;
+
+// Client actions
+message ClientAction {
+    string client_id = 1;  // client identifier
+    float move_x = 2;  // -1 to 1
+    float move_y = 3;  // -1 to 1
+    float look_angle = 4;  // angle in radians
+    bool shoot = 5;
+}
+
+// Client connection request
+message ConnectRequest {
+    string name = 1;
+}
+
+// Client connection response
+message ConnectResponse {
+    string client_id = 1;
+    bool success = 2;
+    string message = 3;
+    int32 team = 4;  // team number (0 or 1, or -1 for all vs all)
+}
+
+// Point in 2D space
+message Point {
+    float x = 1;
+    float y = 2;
+}
+
+// Barrier rectangle
+message Barrier {
+    float x = 1;
+    float y = 2;
+    float width = 3;
+    float height = 4;
+}
+
+// Client state
+message ClientState {
+    string client_id = 1;
+    string name = 2;
+    Point position = 3;
+    float angle = 4;  // direction looking
+    int32 shots_remaining = 5;
+    bool alive = 6;
+    int32 team = 7;  // team number
+}
+
+// Game state sent to client
+message GameState {
+    ClientState self = 1;
+    repeated ClientState other_clients = 2;
+    repeated Barrier barriers = 3;
+    bool hit_enemy = 4;  // true if this client hit an enemy
+    bool killed_enemy = 5;  // true if this client killed an enemy
+    string hit_enemy_name = 6;  // name of enemy hit
+}
+
+// Empty message for disconnect
+message DisconnectRequest {
+    string client_id = 1;
+}
+
+message DisconnectResponse {
+    bool success = 1;
+}
+
+service GameService {
+    rpc Connect(ConnectRequest) returns (ConnectResponse);
+    rpc GetGameState(ClientAction) returns (GameState);
+    rpc Disconnect(DisconnectRequest) returns (DisconnectResponse);
+}
+
